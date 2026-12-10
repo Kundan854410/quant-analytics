@@ -1,135 +1,63 @@
-<p align="center">
-  <img src="https://content.umami.is/website/images/umami-logo.png" alt="Umami Logo" width="100">
-</p>
-
-<h1 align="center">Umami</h1>
+<h1 align="center">QuantAnalytics</h1>
 
 <p align="center">
-  <i>Umami is an open-source web and product analytics platform. Understand acquisition, behavior, conversion, and retention with privacy-first analytics — no cookies, self-hosted or in the cloud.</i>
+  <strong>Privacy-first web and product analytics for the Quantrinity ecosystem</strong><br />
+  Hosted at <a href="https://analytics.quantrinity.in">analytics.quantrinity.in</a> · Forked from <a href="https://github.com/umami-software/umami">umami-software/umami</a> (MIT)
 </p>
 
 <p align="center">
-  <a href="https://github.com/umami-software/umami/releases"><img src="https://img.shields.io/github/release/umami-software/umami.svg" alt="GitHub Release" /></a>
-  <a href="https://github.com/umami-software/umami/blob/master/LICENSE"><img src="https://img.shields.io/github/license/umami-software/umami.svg" alt="MIT License" /></a>
-  <a href="https://github.com/umami-software/umami/actions"><img src="https://img.shields.io/github/actions/workflow/status/umami-software/umami/ci.yml" alt="Build Status" /></a>
-  <a href="https://cloud.umami.is/share/LGazGOecbDtaIwDr/umami.is" style="text-decoration: none;"><img src="https://img.shields.io/badge/Try%20Demo%20Now-Click%20Here-brightgreen" alt="Umami Demo" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+  <a href="./REPO_MANIFEST.json"><img src="https://img.shields.io/badge/port-3029-0ea5e9.svg" alt="Port 3029" /></a>
+  <a href="https://analytics.quantrinity.in"><img src="https://img.shields.io/badge/domain-analytics.quantrinity.in-10b981.svg" alt="Domain" /></a>
 </p>
 
 ---
 
-## 🚀 Getting Started
+## Overview
 
-A detailed getting started guide can be found at [umami.is/docs](https://umami.is/docs/).
+**QuantAnalytics** is Quantrinity's standalone, cookie-free web and product analytics platform (ADR-029). It is built on the MIT-licensed [`umami-software/umami`](https://github.com/umami-software/umami) codebase with Quantrinity branding, QuantID OIDC configuration, and privacy-hardened defaults while preserving full compatibility with standard tracking endpoints (`/api/send`, `/api/batch`, `/api/record`, `/script.js`, `/recorder.js`).
 
----
+## Key Defaults & Privacy Hardening
 
-## 🛠 Installing from Source
+- **Default Web Port:** `3029` (see `REPO_MANIFEST.json` and `.env.quantrinity.example`)
+- **Primary Domain:** `https://analytics.quantrinity.in`
+- **Identity Provider:** `QUANTID_ISSUER=https://id.quantmail.in/oidc`
+- **No Phone-Home Telemetry:** Upstream telemetry pixels and build pings are disabled by default (`DISABLE_TELEMETRY=1`, `DISABLE_UPDATES=1`).
+- **DNT / GPC Enforcement:** Server-side ingestion on `/api/send` honors `DNT: 1` and `Sec-GPC: 1` headers when `RESPECT_DNT=1`.
+- **Compatible Tracking Surface:** Existing tracker scripts (`script.js`), headers (`x-umami-cache`, `x-umami-share-token`), and `/api/send` payloads remain compatible.
+
+## Getting Started
 
 ### Requirements
 
-- A server with Node.js version 20.19+ (22 LTS recommended).
-- A PostgreSQL database version v12.14+.
+- Node.js 22+ (`>=20.19`)
+- `pnpm` (`12.3.4`)
+- PostgreSQL 12.14+ (and optional ClickHouse / Redis)
 
-### Get the source code and install packages
+### Local Setup
 
 ```bash
-git clone https://github.com/umami-software/umami.git
-cd umami
+cp .env.quantrinity.example .env
 pnpm install
-```
-
-### Configure Umami
-
-Create an `.env` file with the following:
-
-```bash
-DATABASE_URL=connection-url
-APP_SECRET=random-string  # generate with: openssl rand -hex 32
-```
-
-The connection URL format:
-
-```bash
-postgresql://username:mypassword@localhost:5432/mydb
-```
-
-### Build the Application
-
-```bash
 pnpm run build
+PORT=3029 pnpm run start:env
 ```
 
-The build step will create tables in your database if you are installing for the first time. It will also create a login user with username **admin** and password **umami**. You will be required to change this password after signing in.
+The service listens on `http://localhost:3029` when `PORT=3029` is set.
 
-### Start the Application
+## Configuration
 
-```bash
-pnpm run start
-```
+See [`.env.quantrinity.example`](./.env.quantrinity.example) for required and recommended environment variables:
 
-By default, this will launch the application on `http://localhost:3000`. You will need to either [proxy](https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/) requests from your web server or change the [port](https://nextjs.org/docs/api-reference/cli#production) to serve the application directly.
+| Variable | Default / Example | Purpose |
+| --- | --- | --- |
+| `PORT` | `3029` | QuantAnalytics HTTP port |
+| `QUANTID_ISSUER` | `https://id.quantmail.in/oidc` | QuantID OIDC issuer |
+| `RESPECT_DNT` | `1` | Skip event persistence when `DNT: 1` or `Sec-GPC: 1` is sent |
+| `DISABLE_TELEMETRY` | `1` | Disable upstream installation telemetry |
+| `DISABLE_UPDATES` | `1` | Disable upstream update check requests |
 
-To bind to the `HOSTNAME` and `PORT` set in your `.env` file, start with `pnpm run start:env` instead.
+## License & Attribution
 
----
-
-## 🐳 Installing with Docker
-
-Umami provides Docker images as well as a Docker compose file for easy deployment.
-
-Docker image:
-
-```bash
-docker pull docker.umami.is/umami-software/umami:latest
-```
-
-Docker compose (Runs Umami with a PostgreSQL database):
-
-```bash
-docker compose up -d
-```
-
----
-
-## 🔄 Getting Updates
-
-To get the latest features, simply do a pull, install any new dependencies, and rebuild:
-
-```bash
-git pull
-pnpm install
-pnpm build
-```
-
-To update the Docker image, simply pull the new images and rebuild:
-
-```bash
-docker compose pull
-docker compose up --force-recreate -d
-```
-
----
-
-## 🛟 Support
-
-<p align="center">
-  <a href="https://github.com/umami-software/umami"><img src="https://img.shields.io/badge/GitHub--blue?style=social&logo=github" alt="GitHub" /></a>
-  <a href="https://twitter.com/umami_software"><img src="https://img.shields.io/badge/Twitter--blue?style=social&logo=twitter" alt="Twitter" /></a>
-  <a href="https://linkedin.com/company/umami-software"><img src="https://img.shields.io/badge/LinkedIn--blue?style=social&logo=linkedin" alt="LinkedIn" /></a>
-  <a href="https://umami.is/discord"><img src="https://img.shields.io/badge/Discord--blue?style=social&logo=discord" alt="Discord" /></a>
-</p>
-
-[release-shield]: https://img.shields.io/github/release/umami-software/umami.svg
-[releases-url]: https://github.com/umami-software/umami/releases
-[license-shield]: https://img.shields.io/github/license/umami-software/umami.svg
-[license-url]: https://github.com/umami-software/umami/blob/master/LICENSE
-[build-shield]: https://img.shields.io/github/actions/workflow/status/umami-software/umami/ci.yml
-[build-url]: https://github.com/umami-software/umami/actions
-[github-shield]: https://img.shields.io/badge/GitHub--blue?style=social&logo=github
-[github-url]: https://github.com/umami-software/umami
-[twitter-shield]: https://img.shields.io/badge/Twitter--blue?style=social&logo=twitter
-[twitter-url]: https://twitter.com/umami_software
-[linkedin-shield]: https://img.shields.io/badge/LinkedIn--blue?style=social&logo=linkedin
-[linkedin-url]: https://linkedin.com/company/umami-software
-[discord-shield]: https://img.shields.io/badge/Discord--blue?style=social&logo=discord
-[discord-url]: https://discord.com/invite/4dz4zcXYrQ
+QuantAnalytics is licensed under the **MIT License** ([`LICENSE`](./LICENSE)).
+Upstream attribution and license notices are preserved in [`NOTICES.txt`](./NOTICES.txt).

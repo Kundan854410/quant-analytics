@@ -24,8 +24,8 @@ export function getConfig(): Config {
     pixelsUrl: process.env.PIXELS_URL,
     privateMode: !!process.env.PRIVATE_MODE,
     sessionDeletionEnabled: isRelationalOnly(),
-    telemetryDisabled: !!process.env.DISABLE_TELEMETRY,
+    telemetryDisabled: process.env.DISABLE_TELEMETRY !== '0',
     trackerScriptName: process.env.TRACKER_SCRIPT_NAME,
-    updatesDisabled: !!process.env.DISABLE_UPDATES,
+    updatesDisabled: process.env.DISABLE_UPDATES !== '0',
   };
 }

@@ -1,9 +1,10 @@
 import { CURRENT_VERSION, TELEMETRY_PIXEL } from '@/lib/constants';
 
 export async function GET() {
+  // QuantAnalytics: upstream telemetry pixel is disabled by default unless explicitly opted in.
   if (
     process.env.NODE_ENV !== 'production' ||
-    process.env.DISABLE_TELEMETRY ||
+    process.env.DISABLE_TELEMETRY !== '0' ||
     process.env.PRIVATE_MODE
   ) {
     return new Response('/* telemetry disabled */', {

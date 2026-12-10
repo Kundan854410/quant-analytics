@@ -1,0 +1,114 @@
+name: Quant CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+      - 'feat/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quant-analytics-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compliance-and-manifest:
+    name: Manifest, License & Rebrand Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify required files, manifest, license, notices & env template
+        run: |
+          node -e '
+            const fs = require("node:fs");
+
+            for (const file of ["LICENSE", "NOTICES.txt", "README.md", "REPO_MANIFEST.json", ".env.quantrinity.example", "public/site.webmanifest"]) {
+              if (!fs.existsSync(file)) throw new Error(`Missing required file: ${file}`);
+            }
+
+            const manifest = JSON.parse(fs.readFileSync("REPO_MANIFEST.json", "utf8"));
+            if (manifest.license !== "MIT") throw new Error(`Unexpected license: ${manifest.license}`);
+            if (manifest.ports?.web !== 3029) throw new Error(`Expected ports.web === 3029, got ${manifest.ports?.web}`);
+            if (manifest.upstream?.repository !== "umami-software/umami" || manifest.upstream?.license !== "MIT") {
+              throw new Error("REPO_MANIFEST.json must record MIT upstream umami-software/umami");
+            }
+
+            const webManifest = JSON.parse(fs.readFileSync("public/site.webmanifest", "utf8"));
+            if (webManifest.name !== "QuantAnalytics" || webManifest.short_name !== "QuantAnalytics") {
+              throw new Error("public/site.webmanifest must be branded for QuantAnalytics");
+            }
+
+            const license = fs.readFileSync("LICENSE", "utf8");
+            if (!license.includes("MIT License") || !license.includes("Umami Software, Inc.")) {
+              throw new Error("LICENSE must preserve upstream MIT copyright");
+            }
+
+            const notices = fs.readFileSync("NOTICES.txt", "utf8");
+            if (!notices.includes("umami-software/umami") || !notices.includes("Umami Software, Inc.")) {
+              throw new Error("NOTICES.txt must preserve umami-software/umami MIT attribution");
+            }
+
+            const envExample = fs.readFileSync(".env.quantrinity.example", "utf8");
+            for (const required of [
+              "QUANTID_ISSUER=https://id.quantmail.in/oidc",
+              "RESPECT_DNT=1",
+              "DISABLE_TELEMETRY=1",
+            ]) {
+              if (!envExample.includes(required)) {
+                throw new Error(`.env.quantrinity.example missing ${required}`);
+              }
+            }
+
+            console.log("QuantAnalytics manifest, license, notices, and env template verified.");
+          '
+
+  test-and-lint:
+    name: Lint, OpenAPI & Unit Tests
+    runs-on: ubuntu-latest
+    needs: compliance-and-manifest
+    env:
+      APP_SECRET: "test-app-secret-not-for-production"
+      DATABASE_URL: "postgresql://user:pass@localhost:5432/dummy"
+      SKIP_DB_CHECK: 1
+      DISABLE_TELEMETRY: 1
+      RESPECT_DNT: 1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.3.4
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit tests
+        run: pnpm test

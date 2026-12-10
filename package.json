@@ -1,13 +1,13 @@
 {
-  "name": "umami",
+  "name": "quant-analytics",
   "version": "3.5.1",
-  "description": "An open-source web and product analytics platform.",
-  "author": "Umami Software, Inc. <hello@umami.is>",
+  "description": "QuantAnalytics — Privacy-first web and product analytics platform by Quantrinity (forked from umami-software/umami).",
+  "author": "Quantrinity <hello@quantrinity.in>",
   "license": "MIT",
-  "homepage": "https://umami.is",
+  "homepage": "https://analytics.quantrinity.in",
   "repository": {
     "type": "git",
-    "url": "https://github.com/umami-software/umami.git"
+    "url": "https://github.com/quantrinitylab/quant-analytics.git"
   },
   "type": "module",
   "engines": {

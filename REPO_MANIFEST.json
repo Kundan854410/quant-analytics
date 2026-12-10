@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "quant-analytics",
+  "displayName": "QuantAnalytics",
+  "product": "QuantAnalytics",
+  "description": "Quantrinity's privacy-first web and product analytics platform (forked from umami-software/umami, MIT)",
+  "org": "quantrinitylab",
+  "repository": "quantrinitylab/quant-analytics",
+  "wave": "W3",
+  "role": "QuantAnalytics — Privacy-First Web & Product Analytics Platform (forked from umami-software/umami, MIT)",
+  "standalone": true,
+  "defaultBranch": "main",
+  "license": "MIT",
+  "licenseClass": "permissive",
+  "adr": [
+    "ADR-029"
+  ],
+  "domain": "analytics.quantrinity.in",
+  "domains": [
+    "analytics.quantrinity.in"
+  ],
+  "ports": {
+    "web": 3029
+  },
+  "databases": [
+    "quant_analytics"
+  ],
+  "natsPrefix": "quant.analytics",
+  "boundaries": {
+    "identity": "quant-mail/QuantID OIDC (https://id.quantmail.in/oidc)",
+    "consumerUiInsideQuantPlatform": false
+  },
+  "upstream": {
+    "name": "umami",
+    "repository": "umami-software/umami",
+    "url": "https://github.com/umami-software/umami",
+    "license": "MIT",
+    "copyright": "Copyright (c) 2022 Umami Software, Inc. <hello@umami.is>"
+  },
+  "upstreams": [
+    {
+      "repo": "umami-software/umami",
+      "license": "MIT",
+      "pattern": "fork"
+    }
+  ],
+  "envExample": ".env.quantrinity.example",
+  "notices": "NOTICES.txt"
+}

@@ -28,6 +28,14 @@ export async function POST(request: Request) {
       return error();
     }
 
+    // Privacy hardening: honor DNT / Sec-GPC when RESPECT_DNT is enabled.
+    if (
+      (process.env.RESPECT_DNT === '1' || process.env.RESPECT_DNT === 'true') &&
+      (request.headers.get('dnt') === '1' || request.headers.get('sec-gpc') === '1')
+    ) {
+      return json({ beep: 'boop' });
+    }
+
     const { type, payload } = body;
 
     if (type === 'error') {

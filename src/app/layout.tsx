@@ -63,9 +63,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     metadataBase: getBaseUrl(headerStore),
+    applicationName: 'QuantAnalytics',
     title: {
-      template: '%s | Umami',
-      default: 'Umami',
+      template: '%s | QuantAnalytics',
+      default: 'QuantAnalytics',
     },
+    description:
+      'QuantAnalytics — Privacy-first web and product analytics by Quantrinity (analytics.quantrinity.in).',
   };
 }
